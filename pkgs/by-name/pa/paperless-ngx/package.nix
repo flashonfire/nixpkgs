@@ -56,48 +56,10 @@ let
       };
     }
   ];
-in
-pythonPackages.buildPythonApplication (finalAttrs: {
-  pname = "paperless-ngx";
-  version = "3.6.1";
-  pyproject = true;
 
-  src = fetchFromGitHub {
-    owner = "paperless-ngx";
-    repo = "paperless-ngx";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-2mSAyslUvXKHHLRF077abemIE6pY+fQZTM87y9ZlHAE=";
-  };
-
-  postPatch = ''
-    substituteInPlace pyproject.toml \
-      --replace-fail '"--numprocesses=auto",' "" \
-      --replace-fail '--maxprocesses=16' "--numprocesses=$NIX_BUILD_CORES"
-  '';
-
-  build-system = [ pythonPackages.setuptools ];
-
-  nativeBuildInputs = [
-    gettext
-    lndir
-  ];
-
-  pythonRelaxDeps = [
-    "celery"
-    "django"
-    "python-ipware"
-    "redis"
-    "turbohtml"
-    # We do not use the upstream fork and instead applied the one commit it contains to sqlite-vec
-    "sqlite-vec"
-    # requested by maintainer
-    "filelock"
-    "imap-tools"
-    "ocrmypdf"
-  ];
-
-  dependencies =
-    with pythonPackages;
+  pythonDependencies =
+    ps:
+    with ps;
     [
       azure-ai-documentintelligence
       babel
@@ -174,6 +136,55 @@ pythonPackages.buildPythonApplication (finalAttrs: {
     ++ tika-client.optional-dependencies.httpx
     ++ whoosh-compat.optional-dependencies.tantivy;
 
+  pythonBuildPackages = pythonPackages.python.pythonOnBuildForHost.pkgs.overrideScope (
+    lib.composeManyExtensions [
+      (_final: prev: { django = prev.django_5; })
+      extraPythonPackageOverrides
+    ]
+  );
+  buildPythonPath = pythonBuildPackages.makePythonPath (pythonDependencies pythonBuildPackages);
+in
+pythonPackages.buildPythonApplication (finalAttrs: {
+  pname = "paperless-ngx";
+  version = "3.6.1";
+  pyproject = true;
+
+  src = fetchFromGitHub {
+    owner = "paperless-ngx";
+    repo = "paperless-ngx";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-2mSAyslUvXKHHLRF077abemIE6pY+fQZTM87y9ZlHAE=";
+  };
+
+  postPatch = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail '"--numprocesses=auto",' "" \
+      --replace-fail '--maxprocesses=16' "--numprocesses=$NIX_BUILD_CORES"
+  '';
+
+  build-system = [ pythonPackages.setuptools ];
+
+  nativeBuildInputs = [
+    gettext
+    lndir
+  ];
+
+  pythonRelaxDeps = [
+    "celery"
+    "django"
+    "python-ipware"
+    "redis"
+    "turbohtml"
+    # We do not use the upstream fork and instead applied the one commit it contains to sqlite-vec
+    "sqlite-vec"
+    # requested by maintainer
+    "filelock"
+    "imap-tools"
+    "ocrmypdf"
+  ];
+
+  dependencies = pythonDependencies pythonPackages;
+
   postBuild = ''
     # v3 rejects the default secret key at import, which the manage.py calls below hit.
     export PAPERLESS_SECRET_KEY=super-safe-secret-key
@@ -182,11 +193,17 @@ pythonPackages.buildPythonApplication (finalAttrs: {
     # for files in `python.sitePackages`
     ${pythonPackages.python.pythonOnBuildForHost.interpreter} -OO -m compileall src
 
+    # manage.py imports all dependencies, so run it against the build platform ones
+    manage() {
+      env -u _PYTHON_HOST_PLATFORM -u _PYTHON_SYSCONFIGDATA_NAME PYTHONPATH=${buildPythonPath} \
+        ${pythonPackages.python.pythonOnBuildForHost.interpreter} src/manage.py "$@"
+    }
+
     # Collect static files
-    ${pythonPackages.python.pythonOnBuildForHost.interpreter} src/manage.py collectstatic --clear --no-input
+    manage collectstatic --clear --no-input
 
     # Compile string translations using gettext
-    ${pythonPackages.python.pythonOnBuildForHost.interpreter} src/manage.py compilemessages
+    manage compilemessages
   '';
 
   installPhase =
