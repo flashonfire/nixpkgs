@@ -48,7 +48,13 @@
       (nodejsInstallExecutables.override {
         inherit nodejs;
       })
-    ];
+    ]
+    ++ lib.optional (stdenv.hostPlatform != stdenv.targetPlatform) (
+      makeSetupHook {
+        name = "npm-host-shebangs-hook";
+        meta.license = lib.licenses.mit;
+      } ./npm-host-shebangs-hook.sh
+    );
     substitutions = {
       jq = "${jq}/bin/jq";
     };
