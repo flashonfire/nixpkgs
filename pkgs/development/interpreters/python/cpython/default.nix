@@ -765,34 +765,58 @@ stdenv.mkDerivation (finalAttrs: {
 
   # Add CPython specific setup-hook that configures distutils.sysconfig to
   # always load sysconfigdata from host Python.
-  postFixup = lib.optionalString (!stdenv.hostPlatform.isDarwin) ''
-    # https://github.com/python/cpython/blob/e488e300f5c01289c10906c2e53a8e43d6de32d8/configure.ac#L78
-    sysconfigdataName="$(make --eval $'print-sysconfigdata-name:
-    \t@echo _sysconfigdata_$(ABIFLAGS)_$(MACHDEP)_$(MULTIARCH) ' print-sysconfigdata-name)"
+  postFixup =
+    lib.optionalString (!stdenv.hostPlatform.isDarwin) ''
+      # https://github.com/python/cpython/blob/e488e300f5c01289c10906c2e53a8e43d6de32d8/configure.ac#L78
+      sysconfigdataName="$(make --eval $'print-sysconfigdata-name:
+      \t@echo _sysconfigdata_$(ABIFLAGS)_$(MACHDEP)_$(MULTIARCH) ' print-sysconfigdata-name)"
 
-    # The CPython interpreter contains a _sysconfigdata_<platform specific suffix>
-    # module that is imported by the sysconfig and distutils.sysconfig modules.
-    # The sysconfigdata module is generated at build time and contains settings
-    # required for building Python extension modules, such as include paths and
-    # other compiler flags. By default, the sysconfigdata module is loaded from
-    # the currently running interpreter (ie. the build platform interpreter), but
-    # when cross-compiling we want to load it from the host platform interpreter.
-    # This can be done using the _PYTHON_SYSCONFIGDATA_NAME environment variable.
-    # The _PYTHON_HOST_PLATFORM variable also needs to be set to get the correct
-    # platform suffix on extension modules. The correct values for these variables
-    # are not documented, and must be derived from the configure script (see links
-    # below).
-    cat <<EOF >> "$out/nix-support/setup-hook"
-    sysconfigdataHook() {
-      if [ "\$1" = '$out' ]; then
-        export _PYTHON_HOST_PLATFORM='${pythonHostPlatform}'
-        export _PYTHON_SYSCONFIGDATA_NAME='$sysconfigdataName'
-      fi
-    }
+      # The CPython interpreter contains a _sysconfigdata_<platform specific suffix>
+      # module that is imported by the sysconfig and distutils.sysconfig modules.
+      # The sysconfigdata module is generated at build time and contains settings
+      # required for building Python extension modules, such as include paths and
+      # other compiler flags. By default, the sysconfigdata module is loaded from
+      # the currently running interpreter (ie. the build platform interpreter), but
+      # when cross-compiling we want to load it from the host platform interpreter.
+      # This can be done using the _PYTHON_SYSCONFIGDATA_NAME environment variable.
+      # The _PYTHON_HOST_PLATFORM variable also needs to be set to get the correct
+      # platform suffix on extension modules. The correct values for these variables
+      # are not documented, and must be derived from the configure script (see links
+      # below).
+      cat <<EOF >> "$out/nix-support/setup-hook"
+      sysconfigdataHook() {
+        if [ "\$1" = '$out' ]; then
+          export _PYTHON_HOST_PLATFORM='${pythonHostPlatform}'
+          export _PYTHON_SYSCONFIGDATA_NAME='$sysconfigdataName'
+        fi
+      }
 
-    addEnvHooks "\$hostOffset" sysconfigdataHook
-    EOF
-  '';
+      addEnvHooks "\$hostOffset" sysconfigdataHook
+      EOF
+    ''
+    # sysconfig.get_path("include") ignores _PYTHON_SYSCONFIGDATA_NAME, so CMake's FindPython and
+    # scikit-build-core would get the headers of the build platform interpreter.
+    +
+      lib.optionalString (!stdenv.hostPlatform.isDarwin && stdenv.hostPlatform != stdenv.buildPlatform)
+        ''
+          includePy="$(sed -n "s/^ *'INCLUDEPY': '\(.*\)',\$/\1/p" "$out/lib/${libPrefix}/$sysconfigdataName.py")"
+          if [ ! -f "$includePy/Python.h" ]; then
+            echo "could not find Python.h from INCLUDEPY ('$includePy')" >&2
+            exit 1
+          fi
+          cat <<EOF >> "$out/nix-support/setup-hook"
+          pythonCMakeIncludeHook() {
+            if [ "\$1" = '$out' ]; then
+              prependToVar cmakeFlags \
+                "-DPython_INCLUDE_DIR=$includePy" \
+                "-DPython3_INCLUDE_DIR=$includePy" \
+                "-DPYTHON_INCLUDE_DIR=$includePy"
+            fi
+          }
+
+          addEnvHooks "\$hostOffset" pythonCMakeIncludeHook
+          EOF
+        '';
 
   # Enforce that we don't have references to the OpenSSL -dev package, which we
   # explicitly specify in our configure flags above.
