@@ -1,5 +1,6 @@
 {
   lib,
+  stdenvNoCC,
   makeSetupHook,
   installShellFiles,
   makeWrapper,
@@ -14,7 +15,12 @@ makeSetupHook {
     makeWrapper
   ];
   substitutions = {
-    hostNode = "${nodejs}/bin/node";
+    # When cross compiling `nodejs` is the build platform's, prefer the one in the host inputs
+    hostNode =
+      if stdenvNoCC.hostPlatform == stdenvNoCC.targetPlatform then
+        "${nodejs}/bin/node"
+      else
+        ''"$(PATH="''${HOST_PATH-}" type -P node || echo ${nodejs}/bin/node)"'';
     jq = "${jq}/bin/jq";
   };
   meta.license = lib.licenses.mit;
