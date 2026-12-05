@@ -754,6 +754,10 @@ rec {
             f = extends g f;
           });
         packages = f;
+        # Like `pkgs.__splicedPackages`, to pass the scope to packages outside of it
+        __splicedPackages = spliced // {
+          recurseForDerivations = false;
+        };
       };
     in
     self;
