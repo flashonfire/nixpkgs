@@ -107,7 +107,7 @@ self: super: with self; {
 
   adios2 = toPythonModule (
     pkgs.adios2.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       pythonSupport = true;
     }
   );
@@ -1624,7 +1624,7 @@ self: super: with self; {
 
   audit = toPythonModule (
     pkgs.audit.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -2160,7 +2160,7 @@ self: super: with self; {
 
   babeltrace = toPythonModule (
     pkgs.babeltrace.override {
-      pythonPackages = self;
+      pythonPackages = self.__splicedPackages;
       enablePython = true;
     }
   );
@@ -2168,7 +2168,7 @@ self: super: with self; {
   babeltrace2 = toPythonModule (
     pkgs.babeltrace2.override {
       inherit (self) python;
-      pythonPackages = self;
+      pythonPackages = self.__splicedPackages;
       enablePython = true;
     }
   );
@@ -2305,7 +2305,7 @@ self: super: with self; {
 
   bc-python-hcl2 = callPackage ../development/python-modules/bc-python-hcl2 { };
 
-  bcc = toPythonModule (pkgs.bcc.override { python3Packages = self; });
+  bcc = toPythonModule (pkgs.bcc.override { python3Packages = self.__splicedPackages; });
 
   bcdoc = callPackage ../development/python-modules/bcdoc { };
 
@@ -2866,7 +2866,7 @@ self: super: with self; {
 
   bytecode = callPackage ../development/python-modules/bytecode { };
 
-  bytesize = toPythonModule (pkgs.libbytesize.override { python3Packages = self; });
+  bytesize = toPythonModule (pkgs.libbytesize.override { python3Packages = self.__splicedPackages; });
 
   bytestruct = callPackage ../development/python-modules/bytestruct { };
 
@@ -2978,7 +2978,7 @@ self: super: with self; {
   casadi = toPythonModule (
     pkgs.casadi.override {
       pythonSupport = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -3002,7 +3002,7 @@ self: super: with self; {
 
   catalyst = toPythonModule (
     pkgs.catalyst.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       pythonSupport = true;
     }
   );
@@ -3010,7 +3010,7 @@ self: super: with self; {
   catboost = callPackage ../development/python-modules/catboost {
     catboost = pkgs.catboost.override {
       pythonSupport = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     };
   };
 
@@ -4114,7 +4114,7 @@ self: super: with self; {
   dartsim = toPythonModule (
     pkgs.dartsim.override {
       pythonSupport = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -5525,7 +5525,7 @@ self: super: with self; {
   eccodes = toPythonModule (
     pkgs.eccodes.override {
       enablePython = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -5625,7 +5625,7 @@ self: super: with self; {
 
   elevenlabs = callPackage ../development/python-modules/elevenlabs { };
 
-  elfdeps = toPythonModule (pkgs.elfdeps.override { python3Packages = self; });
+  elfdeps = toPythonModule (pkgs.elfdeps.override { python3Packages = self.__splicedPackages; });
 
   elgato = callPackage ../development/python-modules/elgato { };
 
@@ -5971,7 +5971,7 @@ self: super: with self; {
   f3d = toPythonModule (
     pkgs.f3d.override {
       withPythonBinding = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -6012,7 +6012,7 @@ self: super: with self; {
   faiss = callPackage ../development/python-modules/faiss {
     faiss-build = pkgs.faiss.override {
       pythonSupport = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     };
   };
 
@@ -6020,7 +6020,7 @@ self: super: with self; {
     faiss = self.faiss.override {
       faiss-build = pkgs.faiss.override {
         pythonSupport = true;
-        python3Packages = self;
+        python3Packages = self.__splicedPackages;
         cudaSupport = false;
       };
     };
@@ -6779,7 +6779,7 @@ self: super: with self; {
   galario = toPythonModule (
     pkgs.galario.override {
       enablePython = true;
-      pythonPackages = self;
+      pythonPackages = self.__splicedPackages;
     }
   );
 
@@ -6823,7 +6823,7 @@ self: super: with self; {
 
   gcsfs = callPackage ../development/python-modules/gcsfs { };
 
-  gdal = toPythonModule (pkgs.gdal.override { python3Packages = self; });
+  gdal = toPythonModule (pkgs.gdal.override { python3Packages = self.__splicedPackages; });
 
   gdata = callPackage ../development/python-modules/gdata { };
 
@@ -6864,7 +6864,7 @@ self: super: with self; {
   gemmi = toPythonModule (
     pkgs.gemmi.override {
       enablePython = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -7115,7 +7115,7 @@ self: super: with self; {
 
   gmsh = toPythonModule (
     pkgs.gmsh.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       enablePython = true;
     }
   );
@@ -7658,7 +7658,7 @@ self: super: with self; {
     toPythonModule
       (pkgs.halide.override {
         pythonSupport = true;
-        python3Packages = self;
+        python3Packages = self.__splicedPackages;
       }).lib;
 
   halo = callPackage ../development/python-modules/halo { };
@@ -8397,7 +8397,9 @@ self: super: with self; {
 
   icnsutil = callPackage ../development/python-modules/icnsutil { };
 
-  icoextract = toPythonModule (pkgs.icoextract.override { python3Packages = self; });
+  icoextract = toPythonModule (
+    pkgs.icoextract.override { python3Packages = self.__splicedPackages; }
+  );
 
   icontract = callPackage ../development/python-modules/icontract { };
 
@@ -9282,7 +9284,7 @@ self: super: with self; {
   kahip = toPythonModule (
     pkgs.kahip.override {
       pythonSupport = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -9431,7 +9433,7 @@ self: super: with self; {
   kmsxx = toPythonModule (
     pkgs.kmsxx.override {
       withPython = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -9727,7 +9729,7 @@ self: super: with self; {
 
   lerobot = callPackage ../development/python-modules/lerobot { };
 
-  lesscpy = toPythonModule (pkgs.lesscpy.override { python3Packages = self; });
+  lesscpy = toPythonModule (pkgs.lesscpy.override { python3Packages = self.__splicedPackages; });
 
   letpot = callPackage ../development/python-modules/letpot { };
 
@@ -10012,7 +10014,7 @@ self: super: with self; {
       p.override {
         enablePython = true;
         python3 = python;
-        python3Packages = self;
+        python3Packages = self.__splicedPackages;
       }
     )
     (p: p.py)
@@ -10796,7 +10798,7 @@ self: super: with self; {
 
   materialx = toPythonModule (
     pkgs.materialx.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       pythonSupport = true;
     }
   );
@@ -10969,7 +10971,7 @@ self: super: with self; {
 
   mercantile = callPackage ../development/python-modules/mercantile { };
 
-  mercurial = toPythonModule (pkgs.mercurial.override { python3Packages = self; });
+  mercurial = toPythonModule (pkgs.mercurial.override { python3Packages = self.__splicedPackages; });
 
   merge3 = callPackage ../development/python-modules/merge3 { };
 
@@ -12274,7 +12276,7 @@ self: super: with self; {
 
   netdisco = callPackage ../development/python-modules/netdisco { };
 
-  netgen-mesher = toPythonModule (pkgs.netgen.override { python3Packages = self; });
+  netgen-mesher = toPythonModule (pkgs.netgen.override { python3Packages = self.__splicedPackages; });
 
   nethsm = callPackage ../development/python-modules/nethsm { };
 
@@ -12405,7 +12407,7 @@ self: super: with self; {
   nix-prefetch-github = callPackage ../development/python-modules/nix-prefetch-github { };
 
   nixl = callPackage ../development/python-modules/nixl {
-    nixl = pkgs.nixl.override { python3Packages = self; };
+    nixl = pkgs.nixl.override { python3Packages = self.__splicedPackages; };
   };
 
   nixpkgs-plugin-update = callPackage ../development/python-modules/nixpkgs-plugin-update { };
@@ -12807,7 +12809,7 @@ self: super: with self; {
 
   onnx = callPackage ../development/python-modules/onnx {
     onnx = pkgs.onnx.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     };
   };
 
@@ -12823,7 +12825,7 @@ self: super: with self; {
 
   onnxruntime = callPackage ../development/python-modules/onnxruntime {
     onnxruntime = pkgs.onnxruntime.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       pythonSupport = true;
     };
     inherit (pkgs) openvino;
@@ -12906,14 +12908,14 @@ self: super: with self; {
   opencv4 = toPythonModule (
     pkgs.opencv4.override {
       enablePython = true;
-      pythonPackages = self;
+      pythonPackages = self.__splicedPackages;
     }
   );
 
   opencv4Full = toPythonModule (
     pkgs.opencv4.override rec {
       enablePython = true;
-      pythonPackages = self;
+      pythonPackages = self.__splicedPackages;
       enableCuda = pkgs.config.cudaSupport;
       enableCublas = enableCuda;
       enableCudnn = enableCuda;
@@ -12951,7 +12953,7 @@ self: super: with self; {
   openimageio = toPythonModule (
     pkgs.openimageio.override {
       enablePython = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -12973,7 +12975,7 @@ self: super: with self; {
 
   openmm = toPythonModule (
     pkgs.openmm.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       enablePython = true;
     }
   );
@@ -13003,7 +13005,7 @@ self: super: with self; {
   opensfm = callPackage ../development/python-modules/opensfm { };
 
   openshadinglanguage = toPythonModule (
-    pkgs.openshadinglanguage.override { python3Packages = self; }
+    pkgs.openshadinglanguage.override { python3Packages = self.__splicedPackages; }
   );
 
   openshift = callPackage ../development/python-modules/openshift { };
@@ -13168,7 +13170,7 @@ self: super: with self; {
 
   openturns = toPythonModule (
     pkgs.openturns.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       enablePython = true;
     }
   );
@@ -13180,11 +13182,11 @@ self: super: with self; {
   openusd = callPackage ../development/python-modules/openusd { alembic = pkgs.alembic; };
 
   openvino = callPackage ../development/python-modules/openvino {
-    openvino-native = pkgs.openvino.override { python3Packages = self; };
+    openvino-native = pkgs.openvino.override { python3Packages = self.__splicedPackages; };
   };
 
   openvino-genai = callPackage ../development/python-modules/openvino-genai {
-    openvino-genai-native = pkgs.openvino-genai.override { python3Packages = self; };
+    openvino-genai-native = pkgs.openvino-genai.override { python3Packages = self.__splicedPackages; };
   };
 
   openvino-tokenizers = callPackage ../development/python-modules/openvino-tokenizers {
@@ -13761,7 +13763,7 @@ self: super: with self; {
 
   petsc4py = toPythonModule (
     pkgs.petsc.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       pythonSupport = true;
     }
   );
@@ -14452,7 +14454,7 @@ self: super: with self; {
   proxsuite = toPythonModule (
     pkgs.proxsuite.override {
       pythonSupport = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -14534,7 +14536,8 @@ self: super: with self; {
 
   pulumi-kubernetes =
     callPackage
-      (pkgs.pulumiPackages.pulumi-kubernetes.override { python3Packages = self; }).sdks.python.override
+      (pkgs.pulumiPackages.pulumi-kubernetes.override { python3Packages = self.__splicedPackages; })
+      .sdks.python.override
       { };
 
   pulumi-linode = callPackage pkgs.pulumiPackages.pulumi-linode.sdks.python.override { };
@@ -14754,7 +14757,7 @@ self: super: with self; {
   pyabpoa = toPythonModule (
     pkgs.abpoa.override {
       enablePython = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -16245,7 +16248,7 @@ self: super: with self; {
 
   pyprecice = callPackage ../development/python-modules/pyprecice {
     precice = pkgs.precice.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     };
   };
 
@@ -16380,7 +16383,7 @@ self: super: with self; {
   pyrealsense2 = toPythonModule (
     pkgs.librealsense.override {
       enablePython = true;
-      pythonPackages = self;
+      pythonPackages = self.__splicedPackages;
     }
   );
 
@@ -16388,14 +16391,14 @@ self: super: with self; {
     pkgs.librealsenseWithCuda.override {
       cudaSupport = true;
       enablePython = true;
-      pythonPackages = self;
+      pythonPackages = self.__splicedPackages;
     }
   );
 
   pyrealsense2WithoutCuda = toPythonModule (
     pkgs.librealsenseWithoutCuda.override {
       enablePython = true;
-      pythonPackages = self;
+      pythonPackages = self.__splicedPackages;
     }
   );
 
@@ -18017,14 +18020,14 @@ self: super: with self; {
   pyzfs_2_3 = toPythonModule (
     pkgs.zfs_2_3.override {
       enablePyzfs = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
   pyzfs_2_4 = toPythonModule (
     pkgs.zfs_2_4.override {
       enablePyzfs = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -18329,7 +18332,7 @@ self: super: with self; {
 
   recline = callPackage ../development/python-modules/recline { };
 
-  recoll = toPythonModule (pkgs.recoll.override { python3Packages = self; });
+  recoll = toPythonModule (pkgs.recoll.override { python3Packages = self.__splicedPackages; });
 
   recommonmark = callPackage ../development/python-modules/recommonmark { };
 
@@ -19398,7 +19401,7 @@ self: super: with self; {
 
   sherpa-onnx = callPackage ../development/python-modules/sherpa-onnx {
     sherpa-onnx = pkgs.sherpa-onnx.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       pythonSupport = true;
     };
   };
@@ -19568,7 +19571,7 @@ self: super: with self; {
   sirius = toPythonModule (
     pkgs.sirius.override {
       enablePython = true;
-      pythonPackages = self;
+      pythonPackages = self.__splicedPackages;
     }
   );
 
@@ -19645,7 +19648,7 @@ self: super: with self; {
   slepc4py = toPythonModule (
     pkgs.slepc.override {
       pythonSupport = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       petsc = petsc4py;
     }
   );
@@ -19653,7 +19656,7 @@ self: super: with self; {
   sleqp = toPythonModule (
     pkgs.sleqp.override {
       pythonSupport = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -19731,7 +19734,7 @@ self: super: with self; {
 
   snakebite = callPackage ../development/python-modules/snakebite { };
 
-  snakemake = toPythonModule (pkgs.snakemake.override { python3Packages = self; });
+  snakemake = toPythonModule (pkgs.snakemake.override { python3Packages = self.__splicedPackages; });
 
   snakemake-executor-plugin-cluster-generic =
     callPackage ../development/python-modules/snakemake-executor-plugin-cluster-generic
@@ -20777,7 +20780,7 @@ self: super: with self; {
   syndication-domination = toPythonModule (
     pkgs.syndication-domination.override {
       enablePython = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -21215,7 +21218,7 @@ self: super: with self; {
   tiny-cuda-nn = toPythonModule (
     pkgs.tiny-cuda-nn.override {
       cudaPackages = self.torch.cudaPackages;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       pythonSupport = true;
     }
   );
@@ -21384,7 +21387,7 @@ self: super: with self; {
 
   torch-tensorrt = callPackage ../development/python-modules/torch-tensorrt {
     torch-tensorrt = pkgs.torch-tensorrt.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     };
   };
 
@@ -21666,7 +21669,7 @@ self: super: with self; {
   trlib = toPythonModule (
     pkgs.trlib.override {
       pythonSupport = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -22595,7 +22598,7 @@ self: super: with self; {
 
   ustreamer = toPythonModule (
     pkgs.ustreamer.override {
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
       withPython = true;
     }
   );
@@ -22849,7 +22852,7 @@ self: super: with self; {
   vtk = toPythonModule (
     pkgs.vtk.override {
       pythonSupport = true;
-      python3Packages = self;
+      python3Packages = self.__splicedPackages;
     }
   );
 
@@ -23279,7 +23282,7 @@ self: super: with self; {
 
   xeger = callPackage ../development/python-modules/xeger { };
 
-  xen = toPythonModule (pkgs.xen.override { python3Packages = self; });
+  xen = toPythonModule (pkgs.xen.override { python3Packages = self.__splicedPackages; });
 
   xformers = callPackage ../development/python-modules/xformers { };
 
@@ -23483,13 +23486,15 @@ self: super: with self; {
 
   yq = callPackage ../development/python-modules/yq { inherit (pkgs) jq; };
 
-  yt-dlp = toPythonModule (pkgs.yt-dlp.override { python3Packages = self; });
+  yt-dlp = toPythonModule (pkgs.yt-dlp.override { python3Packages = self.__splicedPackages; });
 
   yt-dlp-dearrow = callPackage ../development/python-modules/yt-dlp-dearrow { };
 
   yt-dlp-ejs = callPackage ../development/python-modules/yt-dlp-ejs { };
 
-  yt-dlp-light = toPythonModule (pkgs.yt-dlp-light.override { python3Packages = self; });
+  yt-dlp-light = toPythonModule (
+    pkgs.yt-dlp-light.override { python3Packages = self.__splicedPackages; }
+  );
 
   yte = callPackage ../development/python-modules/yte { };
 
@@ -23499,7 +23504,8 @@ self: super: with self; {
 
   yubico-client = callPackage ../development/python-modules/yubico-client { };
 
-  z3-solver = (toPythonModule (pkgs.z3.override { python3Packages = self; })).python;
+  z3-solver =
+    (toPythonModule (pkgs.z3.override { python3Packages = self.__splicedPackages; })).python;
 
   z3c-checkversions = callPackage ../development/python-modules/z3c-checkversions { };
 
