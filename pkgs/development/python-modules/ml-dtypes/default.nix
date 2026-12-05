@@ -35,6 +35,7 @@ buildPythonPackage (finalAttrs: {
   build-system = [
     cmake
     ninja
+    numpy
     scikit-build-core
   ];
   dontUseCmakeConfigure = true;
