@@ -4,13 +4,13 @@
   fetchFromGitHub,
   fetchNpmDeps,
   nixosTests,
-  stdenv,
   rustPlatform,
   npmHooks,
   nodejs,
   esbuild,
   brotli,
   zstd,
+  buildPackages,
   cargo,
   bashInteractive,
   llvmPackages,
@@ -41,6 +41,12 @@ buildGo127Module (finalAttrs: {
     hash = "sha256-T0lZQyAJLFKrR2kQ2i/WHN15APlEwQ3jBP1w/GUYmuA=";
   };
 
+  depsBuildBuild = [
+    buildPackages.stdenv.cc
+    # Only builds wasm, which the cross toolchain can't target
+    cargo
+  ];
+
   nativeBuildInputs = [
     esbuild
     brotli
@@ -50,7 +56,6 @@ buildGo127Module (finalAttrs: {
     npmHooks.npmConfigHook
 
     rustPlatform.cargoSetupHook
-    cargo
     bashInteractive
     llvmPackages.lld
   ];
@@ -61,8 +66,7 @@ buildGo127Module (finalAttrs: {
     "-s"
     "-w"
     "-X=github.com/TecharoHQ/anubis.Version=v${finalAttrs.version}"
-  ]
-  ++ lib.optionals stdenv.hostPlatform.isLinux [ "-extldflags=-static" ];
+  ];
 
   overrideModAttrs = oa: {
     nativeBuildInputs = lib.subtractLists [
@@ -83,7 +87,7 @@ buildGo127Module (finalAttrs: {
     if [[ ! $name =~ go-modules ]]; then
       # https://github.com/TecharoHQ/anubis/blob/main/xess/build.sh
       npx postcss ./xess/xess.css -o xess/xess.min.css
-      go generate ./...
+      CC="$CC_FOR_BUILD" GOOS= GOARCH= go generate ./...
       ./wasm/scripts/build_wasm.sh
       ./wasm/scripts/build_wasm2js.sh
       ./web/build.sh
