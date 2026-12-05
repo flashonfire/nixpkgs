@@ -28,13 +28,13 @@
 # SOFTWARE.
 
 {
-  clang,
   fetchpatch,
   lib,
+  buildPackages,
   pkg-config,
+  rust,
   rustPlatform,
   stdenv,
-  writeShellScriptBin,
 }:
 
 # The idea behind: Use it mostly like rustPlatform.buildRustPackage and so
@@ -93,7 +93,12 @@ lib.extendMkDerivation {
       "The parameter useFakeRustfmt is set to false, but rustfmt is not included in nativeBuildInputs. Either set useFakeRustfmt to true or add rustfmt from nativeBuildInputs.";
 
     let
-      fakeRustfmt = writeShellScriptBin "rustfmt" ''
+      isCross = stdenv.buildPlatform != stdenv.hostPlatform;
+      # Before 0.18, cargo-pgrx also builds pgrx_embed, which must run on the build platform
+      crossEnv = lib.optionalString isCross "${rust.envVars.setEnv} env -u CARGO_BUILD_TARGET ";
+      crossTarget = lib.optionalString isCross " --target ${stdenv.hostPlatform.rust.rustcTarget}";
+
+      fakeRustfmt = buildPackages.writeShellScriptBin "rustfmt" ''
         exit 0
       '';
       maybeDebugFlag = lib.optionalString (buildType != "release") "--debug";
@@ -107,7 +112,10 @@ lib.extendMkDerivation {
       preBuildAndTest = ''
         export PGRX_HOME="$(mktemp -d)"
         export PGDATA="$PGRX_HOME/data-${pgrxPostgresMajor}/"
-        cargo-pgrx pgrx init "--pg${pgrxPostgresMajor}" ${postgresql.pg_config}/bin/pg_config
+        cargo-pgrx pgrx init ${lib.optionalString isCross "--no-run "}"--pg${pgrxPostgresMajor}" ${postgresql.pg_config}/bin/pg_config
+      ''
+      # The test cluster can't be started when cross compiling, and tests don't run then anyway
+      + lib.optionalString (!isCross) ''
 
         # unix sockets work in sandbox, too.
         export PGHOST="$(mktemp -d)"
@@ -166,11 +174,11 @@ lib.extendMkDerivation {
 
         PGRX_BUILD_FLAGS="--frozen -j $NIX_BUILD_CORES ${builtins.concatStringsSep " " cargoBuildFlags}" \
         ${lib.optionalString stdenv.hostPlatform.isDarwin ''RUSTFLAGS="''${RUSTFLAGS:+''${RUSTFLAGS} }-Clink-args=-Wl,-undefined,dynamic_lookup"''} \
-        cargo pgrx package \
+        ${crossEnv}cargo pgrx package \
           ${cargoPgrxFlags'} \
           --pg-config ${postgresql.pg_config}/bin/pg_config \
           ${maybeDebugFlag} \
-          --features "${builtins.concatStringsSep " " buildFeatures}" \
+          --features "${builtins.concatStringsSep " " buildFeatures}"${crossTarget} \
           --out-dir "$out"
 
         ${maybeLeaveBuildAndTestSubdir}
@@ -201,7 +209,7 @@ lib.extendMkDerivation {
         PGRX_PG_SYS_SKIP_BINDING_REWRITE = "1";
         CARGO_BUILD_INCREMENTAL = "false";
         RUST_BACKTRACE = "full";
-        CLANG_PATH = "${lib.getBin clang.cc}/bin/clang";
+        CLANG_PATH = "${lib.getBin buildPackages.clang.cc}/bin/clang";
       };
 
       checkNoDefaultFeatures = true;
