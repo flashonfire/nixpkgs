@@ -43,7 +43,10 @@ stdenv.mkDerivation (finalAttrs: {
     pnpm_10
   ];
 
-  buildInputs = lib.optionals withSystemd [
+  buildInputs = [
+    nodejs
+  ]
+  ++ lib.optionals withSystemd [
     systemdMinimal
   ];
 
@@ -60,6 +63,8 @@ stdenv.mkDerivation (finalAttrs: {
     # Clean up broken symlinks left behind by `pnpm prune`
     # https://github.com/pnpm/pnpm/issues/3645
     find node_modules -xtype l -delete
+    # pnpm shims embed build paths, including the build platform node
+    find node_modules -name .bin -type d -prune -exec rm -r {} +
   '';
 
   dontNpmPrune = true;
