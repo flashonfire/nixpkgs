@@ -90,6 +90,7 @@ stdenv.mkDerivation (finalAttrs: {
   configureFlags = [
     # specify delegates explicitly otherwise `convert` will invoke the build
     # coreutils for filetypes it doesn't natively support.
+    "MKDIRDelegate=${lib.getExe' coreutils "mkdir"}"
     "MVDelegate=${lib.getExe' coreutils "mv"}"
     "RMDelegate=${lib.getExe' coreutils "rm"}"
     "--with-frozenpaths"
