@@ -139,12 +139,13 @@ let
 
     cargoHash = "sha256-YlX5uxairWgJx1mNcJK/WKE57Qj5ypFEsUYfsINJw/k=";
 
+    nativeBuildInputs = [ pkg-config ];
+
     nativeCheckInputs = [
       # The `httpfile` tests serve a local HTTP server, but reqwest's rustls backend refuses to
       # build a client at all without system CA certificates.
       # Its setup hook exports `SSL_CERT_FILE`.
       cacert
-      pkg-config
     ];
 
     buildInputs = [
